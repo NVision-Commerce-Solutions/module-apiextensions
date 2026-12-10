@@ -53,7 +53,7 @@ class SwatchOptionManagement implements AttributeOptionManagementInterface, Attr
             );
         }
 
-        $optionId = $this->getNewOptionId($option);
+        $optionId = $this->getNewOptionId($option, false);
         $this->saveOption($attribute, $option, $optionId);
 
         return $this->retrieveOptionId($attribute, $option);
