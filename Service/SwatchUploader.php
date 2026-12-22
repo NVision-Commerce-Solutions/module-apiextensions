@@ -7,14 +7,16 @@ namespace Commerce365\MagentoApiExtensions\Service;
 use Commerce365\MagentoApiExtensions\Api\Data\AttributeOptionSwatchDataInterface;
 use Magento\Catalog\Model\Product\Media\Config;
 use Magento\Framework\App\Filesystem\DirectoryList;
+use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Filesystem;
-use Magento\Framework\Filesystem\Directory\Read;
 use Magento\Framework\Filesystem\Io\File;
 use Magento\MediaStorage\Model\File\Uploader;
 use Magento\Swatches\Helper\Media;
 
 class SwatchUploader
 {
+    private const ALLOWED_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif'];
+
     public function __construct(
         private readonly Filesystem $filesystem,
         private readonly Media $swatchHelper,
@@ -26,17 +28,20 @@ class SwatchUploader
     {
         $fileContent = base64_decode($swatchData->getFile());
 
-        /** @var Read $mediaDirectory */
-        $mediaDirectory = $this->filesystem->getDirectoryRead(DirectoryList::MEDIA);
-        $dispersionPath = Uploader::getDispersionPath($swatchData->getFilename());
-        $destinationPath = $mediaDirectory->getAbsolutePath($this->config->getBaseTmpMediaPath()) . $dispersionPath;
-        $this->file->setAllowCreateFolders(true);
-        $this->file->createDestinationDir($destinationPath);
-        $fileName = $destinationPath . DIRECTORY_SEPARATOR . $swatchData->getFilename();
-        file_put_contents($fileName, $fileContent);
+        $filename = basename((string) $swatchData->getFilename());
+        if (!in_array(strtolower(pathinfo($filename, PATHINFO_EXTENSION)), self::ALLOWED_EXTENSIONS, true)) {
+            throw new LocalizedException(__('Invalid swatch image.'));
+        }
+
+        $mediaDirectory = $this->filesystem->getDirectoryWrite(DirectoryList::MEDIA);
+        $dispersionPath = Uploader::getDispersionPath($filename);
+        $mediaDirectory->writeFile(
+            $this->config->getBaseTmpMediaPath() . $dispersionPath . '/' . $filename,
+            $fileContent
+        );
 
         $newFile = $this->swatchHelper
-            ->moveImageFromTmp($dispersionPath . DIRECTORY_SEPARATOR . $swatchData->getFilename());
+            ->moveImageFromTmp($dispersionPath . DIRECTORY_SEPARATOR . $filename);
         $this->swatchHelper->generateSwatchVariations($newFile);
 
         return $newFile;

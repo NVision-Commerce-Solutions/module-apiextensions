@@ -4,35 +4,35 @@
 	<route url="/V1/categories/:categoryId/position/:new" method="PUT">
         <service class="Commerce365\MagentoApiExtensions\Api\CategoryManagementInterface" method="updatePosition"/>
         <resources>
-            <resource ref="admin" />
+            <resource ref="Magento_Catalog::categories" />
         </resources>
     </route>
 
     <route url="/V1/shippingmethods" method="GET">
         <service class="Commerce365\MagentoApiExtensions\Api\ShippingMethodManagementInterface" method="getActiveMethods"/>
         <resources>
-            <resource ref="admin" />
+            <resource ref="Magento_Shipping::config_shipping" />
         </resources>
     </route>
 
     <route url="/V1/paymentmethods" method="GET">
         <service class="Commerce365\MagentoApiExtensions\Api\PaymentMethodManagementInterface" method="getActiveMethods"/>
         <resources>
-            <resource ref="admin" />
+            <resource ref="Magento_Payment::payment" />
         </resources>
     </route>
 
     <route url="/V1/magentoversion" method="GET">
         <service class="Commerce365\MagentoApiExtensions\Api\MagentoManagementInterface" method="getMagentoVersion"/>
         <resources>
-            <resource ref="admin" />
+            <resource ref="Commerce365_MagentoApiExtensions::versions" />
         </resources>
     </route>
 
     <route url="/V1/orderstatus" method="POST">
         <service class="Commerce365\MagentoApiExtensions\Api\SalesManagementInterface" method="createOrderStatus"/>
         <resources>
-            <resource ref="admin" />
+            <resource ref="Magento_Sales::order_statuses" />
         </resources>
     </route>
 
@@ -53,7 +53,7 @@
     <route url="/V1/moduleversions" method="GET">
         <service class="Commerce365\MagentoApiExtensions\Api\MagentoManagementInterface" method="getModuleVersions"/>
         <resources>
-            <resource ref="admin" />
+            <resource ref="Commerce365_MagentoApiExtensions::versions" />
         </resources>
     </route>
 </routes>
